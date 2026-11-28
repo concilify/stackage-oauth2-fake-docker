@@ -23,6 +23,7 @@ services:
       - LOGOUT_PATH=/logout
       - DEFAULT_SUBJECT=default-subject
       - DEFAULT_TOKEN_EXPIRY_SECONDS=1200
+      - CORS_ALLOWED_ORIGINS=http://localhost:5173
     volumes:
       - users-config:/app
     depends_on:

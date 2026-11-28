@@ -1,5 +1,7 @@
 namespace Stackage.OAuth2.Fake;
 
+using System;
+using System.Linq;
 using Microsoft.Extensions.Configuration;
 
 public record Settings
@@ -30,4 +32,13 @@ public record Settings
 
    [ConfigurationKeyName("PROVIDER_MODE")]
    public string ProviderMode { get; init; } = "Default";
+
+   [ConfigurationKeyName("CORS_ALLOWED_ORIGINS")]
+   public string CorsAllowedOrigins { get; init; } = string.Empty;
+
+   public string[] GetCorsAllowedOrigins() =>
+      CorsAllowedOrigins
+         .Split([',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+         .Select(origin => origin.TrimEnd('/'))
+         .ToArray();
 }
