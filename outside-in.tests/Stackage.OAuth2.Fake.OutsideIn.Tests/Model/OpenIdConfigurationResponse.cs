@@ -9,4 +9,5 @@ public record OpenIdConfigurationResponse(
    [property: JsonPropertyName("authorization_endpoint")] string AuthorizationEndpoint,
    [property: JsonPropertyName("device_authorization_endpoint")] string DeviceAuthorizationEndpoint,
    [property: JsonPropertyName("end_session_endpoint")] string EndSessionEndpoint,
-   [property: JsonPropertyName("grant_types_supported")] string[] GrantTypesSupported);
+   [property: JsonPropertyName("grant_types_supported")] string[] GrantTypesSupported,
+   [property: JsonPropertyName("response_modes_supported")] string[] ResponseModesSupported);

@@ -27,6 +27,7 @@ public static class AuthorizationEndpoints
             [FromQuery(Name = "scope")] string? scope,
             [FromQuery(Name = "nonce")] string? nonce,
             [FromQuery(Name = "state")] string? state,
+            [FromQuery(Name = "response_mode")] string? responseMode,
             [FromQuery(Name = "audience")] string? audience,
             [FromQuery(Name = "login_hint")] string? loginHint,
             IUserStore userStore,
@@ -46,7 +47,8 @@ public static class AuthorizationEndpoints
                return OAuth2Results.InvalidRequestRedirect(
                   redirectUri,
                   "The response_type parameter is required",
-                  state);
+                  state,
+                  responseMode);
             }
 
             // RFC 6749 Section 3.1.1: For authorization code flow, response_type must be "code"
@@ -55,7 +57,8 @@ public static class AuthorizationEndpoints
                return OAuth2Results.UnsupportedResponseTypeRedirect(
                   redirectUri,
                   "The response_type must be code",
-                  state);
+                  state,
+                  responseMode);
             }
 
             // RFC 6749 Section 3.1: client_id is REQUIRED
@@ -64,7 +67,8 @@ public static class AuthorizationEndpoints
                return OAuth2Results.InvalidRequestRedirect(
                   redirectUri,
                   "The client_id parameter is required",
-                  state);
+                  state,
+                  responseMode);
             }
 
             var parsedScope = (Scope?)scope ?? Scope.Empty;
@@ -76,7 +80,8 @@ public static class AuthorizationEndpoints
                return OAuth2Results.InvalidRequestRedirect(
                   redirectUri,
                   "The nonce parameter is required when the scope includes openid",
-                  state);
+                  state,
+                  responseMode);
             }
 
             var authorization = authorizationCache.Add(
@@ -86,7 +91,7 @@ public static class AuthorizationEndpoints
             // can be used immediately with the /oauth2/token endpoint using grant type authorization_code
             authorization.Authenticate(ResolveSubject(loginHint, userStore, settings.DefaultSubject));
 
-            return OAuth2Results.SuccessRedirect(redirectUri, authorization.Code, state);
+            return OAuth2Results.SuccessRedirect(redirectUri, authorization.Code, state, responseMode);
          });
 
       app.MapPost(
