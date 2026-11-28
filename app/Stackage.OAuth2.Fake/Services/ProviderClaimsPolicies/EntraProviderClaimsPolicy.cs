@@ -12,6 +12,7 @@ public class EntraProviderClaimsPolicy : DefaultProviderClaimsPolicy
    private const string OidClaimName = "oid";
    private const string XmsEdovClaimName = "xms_edov";
    private const string ScpClaimName = "scp";
+   private const string PreferredUsernameClaimName = "preferred_username";
    private const string DefaultPermission = ".default";
 
    public override string ProviderMode => ProviderModes.Entra;
@@ -23,11 +24,13 @@ public class EntraProviderClaimsPolicy : DefaultProviderClaimsPolicy
       .. Optional(OidClaimName, user.ObjectId),
    ];
 
+   // Entra includes preferred_username (used by MSAL as the account username) in the ID token when profile is requested.
    public override ImmutableArray<Claim> GetIdTokenClaims(User user, Scope scope) =>
    [
       .. base.GetIdTokenClaims(user, scope),
       .. Optional(TidClaimName, user.TenantId),
       .. scope.Contains("profile") ? Optional(OidClaimName, user.ObjectId) : [],
+      .. scope.Contains("profile") ? user.GetClaims([PreferredUsernameClaimName]) : [],
       .. Optional(XmsEdovClaimName, user.Verified),
    ];
 

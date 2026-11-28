@@ -124,6 +124,54 @@ public class EntraProviderClaimsPolicyTests
       claims.ShouldNotContain(c => c.Type == "oid");
    }
 
+   [Test]
+   public void get_id_token_claims_includes_preferred_username_claim_when_user_has_preferred_username_and_scope_includes_profile()
+   {
+      var testSubject = new EntraProviderClaimsPolicy();
+
+      var user = new User(Subject: "arbitrary-subject", Claims: [new Claim("preferred_username", "arbitrary-user@example.com")]);
+
+      var claims = testSubject.GetIdTokenClaims(user, (Scope)"openid profile");
+
+      claims.ShouldContain(c => c.Type == "preferred_username" && c.Value == "arbitrary-user@example.com");
+   }
+
+   [Test]
+   public void get_id_token_claims_does_not_include_preferred_username_claim_when_scope_does_not_include_profile()
+   {
+      var testSubject = new EntraProviderClaimsPolicy();
+
+      var user = new User(Subject: "arbitrary-subject", Claims: [new Claim("preferred_username", "valid-user@example.com")]);
+
+      var claims = testSubject.GetIdTokenClaims(user, (Scope)"openid");
+
+      claims.ShouldNotContain(c => c.Type == "preferred_username");
+   }
+
+   [Test]
+   public void get_id_token_claims_does_not_include_preferred_username_claim_when_user_has_no_preferred_username()
+   {
+      var testSubject = new EntraProviderClaimsPolicy();
+
+      var user = new User(Subject: "arbitrary-subject", Claims: []);
+
+      var claims = testSubject.GetIdTokenClaims(user, (Scope)"openid profile");
+
+      claims.ShouldNotContain(c => c.Type == "preferred_username");
+   }
+
+   [Test]
+   public void get_access_token_claims_includes_preferred_username_claim_when_user_has_preferred_username()
+   {
+      var testSubject = new EntraProviderClaimsPolicy();
+
+      var user = new User(Subject: "arbitrary-subject", Claims: [new Claim("preferred_username", "arbitrary-user@example.com")]);
+
+      var claims = testSubject.GetAccessTokenClaims(user, Scope.Empty);
+
+      claims.ShouldContain(c => c.Type == "preferred_username" && c.Value == "arbitrary-user@example.com");
+   }
+
    [TestCase(true, "true")]
    [TestCase(false, "false")]
    public void get_id_token_claims_includes_xms_edov_claim_when_user_has_verified(bool verified, string expectedValue)
