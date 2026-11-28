@@ -75,6 +75,16 @@ public class OpenIdConfigurationEndpoint
    }
 
    [Test]
+   public async Task response_content_should_contain_end_session_endpoint()
+   {
+      var openIdConfigurationResponse = await _httpResponse!.ParseAsync<OpenIdConfigurationResponse>();
+
+      Assert.That(
+         openIdConfigurationResponse.EndSessionEndpoint,
+         Is.EqualTo($"{Configuration.IssuerUrl}/logout"));
+   }
+
+   [Test]
    public async Task response_content_should_contain_grant_types_supported()
    {
       var openIdConfigurationResponse = await _httpResponse!.ParseAsync<OpenIdConfigurationResponse>();
