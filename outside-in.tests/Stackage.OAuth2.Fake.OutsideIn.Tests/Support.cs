@@ -237,7 +237,8 @@ public static class Support
       string refreshToken,
       string[]? scopes = null,
       string clientId = "ValidClientId",
-      string? subject = null)
+      string? subject = null,
+      string[]? audiences = null)
    {
       var body = new JsonObject
       {
@@ -247,6 +248,7 @@ public static class Support
 
       body.AddScopes(scopes);
       body.AddSubject(subject);
+      body.AddAudiences(audiences);
 
       await PostAsync(httpClient, ".internal/refresh-token", body);
    }
@@ -397,6 +399,16 @@ public static class Support
       if (subject != null)
       {
          body["subject"] = subject;
+      }
+   }
+
+   private static void AddAudiences(
+      this JsonObject body,
+      string[]? audiences = null)
+   {
+      if (audiences != null)
+      {
+         body["audiences"] = new JsonArray(audiences.Select(a => (JsonNode)a).ToArray());
       }
    }
 

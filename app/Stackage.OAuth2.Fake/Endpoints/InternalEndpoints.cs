@@ -231,7 +231,8 @@ public static class InternalEndpoints
                   request.RefreshToken,
                   request.ClientId,
                   (Scope?)request.Scopes ?? Scope.Empty,
-                  request.Subject ?? settings.DefaultSubject);
+                  request.Subject ?? settings.DefaultSubject,
+                  request.Audiences);
 
                return authorizationCache.TryAdd(authorization)
                   ? TypedResults.Ok()
@@ -259,7 +260,8 @@ public static class InternalEndpoints
                RefreshToken: authorization.RefreshToken,
                ClientId: authorization.ClientId,
                Scopes: authorization.Scope.ToArray(),
-               Subject: authorization.Subject);
+               Subject: authorization.Subject,
+               Audiences: authorization.Audiences);
 
             return TypedResults.Json(response, statusCode: 200);
          });
@@ -430,13 +432,15 @@ public static class InternalEndpoints
       [property: JsonPropertyName("refreshToken")] string? RefreshToken,
       [property: JsonPropertyName("clientId")] string? ClientId,
       [property: JsonPropertyName("scopes")] string[]? Scopes,
-      [property: JsonPropertyName("subject")] string? Subject);
+      [property: JsonPropertyName("subject")] string? Subject,
+      [property: JsonPropertyName("audiences")] string[]? Audiences);
 
    private record PostRefreshTokenResponse(
       [property: JsonPropertyName("refresh_token")] string RefreshToken,
       [property: JsonPropertyName("clientId")] string ClientId,
       [property: JsonPropertyName("scopes")] string[] Scopes,
-      [property: JsonPropertyName("subject")] string? Subject);
+      [property: JsonPropertyName("subject")] string? Subject,
+      [property: JsonPropertyName("audiences")] string[]? Audiences);
 
    private record PostUserRequest(
       [property: JsonPropertyName("subject")] string? Subject,

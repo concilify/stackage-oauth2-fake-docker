@@ -6,4 +6,5 @@ public record RefreshTokenResponse(
    [property: JsonPropertyName("refresh_token")] string RefreshToken,
    [property: JsonPropertyName("scopes")] string[] Scopes,
    [property: JsonPropertyName("clientId")] string ClientId,
-   [property: JsonPropertyName("subject")] string Subject);
+   [property: JsonPropertyName("subject")] string Subject,
+   [property: JsonPropertyName("audiences")] string[]? Audiences);
