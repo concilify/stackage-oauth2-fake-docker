@@ -206,4 +206,55 @@ public class EntraProviderClaimsPolicyTests
 
       audiences.ShouldBe(["api://arbitrary-app-a", "api://arbitrary-app-b"], ignoreOrder: true);
    }
+
+   [TestCase("api://arbitrary-app-id/access_as_user", "access_as_user")]
+   [TestCase("https://arbitrary.example.com/Arbitrary.Read", "Arbitrary.Read")]
+   [TestCase("9c3e4f7a-2b1d-4e6f-8a5c-1d2e3f4a5b6c/access_as_user", "access_as_user")]
+   public void get_access_token_scope_claims_includes_scp_claim_with_permission_of_resource_scope(string scope, string expectedScp)
+   {
+      var testSubject = new EntraProviderClaimsPolicy();
+
+      var claims = testSubject.GetAccessTokenScopeClaims((Scope)scope);
+
+      claims.ShouldHaveSingleItem();
+      claims[0].Type.ShouldBe("scp");
+      claims[0].Value.ShouldBe(expectedScp);
+   }
+
+   [Test]
+   public void get_access_token_scope_claims_includes_scp_claim_with_each_distinct_permission_separated_by_space()
+   {
+      var testSubject = new EntraProviderClaimsPolicy();
+
+      var scope = (Scope)"openid profile offline_access api://arbitrary-app-a/Arbitrary.Read api://arbitrary-app-a/Arbitrary.Write api://arbitrary-app-b/Arbitrary.Read";
+
+      var claims = testSubject.GetAccessTokenScopeClaims(scope);
+
+      claims.ShouldHaveSingleItem();
+      claims[0].Value.Split(' ').ShouldBe(["Arbitrary.Read", "Arbitrary.Write"], ignoreOrder: true);
+   }
+
+   [Test]
+   public void get_access_token_scope_claims_excludes_default_permission_from_scp_claim()
+   {
+      var testSubject = new EntraProviderClaimsPolicy();
+
+      var claims = testSubject.GetAccessTokenScopeClaims((Scope)"api://arbitrary-app-id/.default api://arbitrary-app-id/access_as_user");
+
+      claims.ShouldHaveSingleItem();
+      claims[0].Value.ShouldBe("access_as_user");
+   }
+
+   [TestCase("openid profile email offline_access")]
+   [TestCase("valid_scope")]
+   [TestCase("https://valid.example.com/.default")]
+   [TestCase("http://unsupported-scheme.example.com/access_as_user")]
+   public void get_access_token_scope_claims_does_not_include_scp_claim_when_there_are_no_resource_permissions(string scope)
+   {
+      var testSubject = new EntraProviderClaimsPolicy();
+
+      var claims = testSubject.GetAccessTokenScopeClaims((Scope)scope);
+
+      claims.ShouldBeEmpty();
+   }
 }

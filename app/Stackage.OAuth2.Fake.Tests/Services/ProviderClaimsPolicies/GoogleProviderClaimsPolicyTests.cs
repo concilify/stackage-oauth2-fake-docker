@@ -98,4 +98,14 @@ public class GoogleProviderClaimsPolicyTests
 
       audiences.ShouldBeEmpty();
    }
+
+   [Test]
+   public void get_access_token_scope_claims_does_not_include_scp_claim_for_resource_scope()
+   {
+      var testSubject = new GoogleProviderClaimsPolicy();
+
+      var claims = testSubject.GetAccessTokenScopeClaims((Scope)"openid api://valid-app-id/access_as_user");
+
+      claims.ShouldBeEmpty();
+   }
 }

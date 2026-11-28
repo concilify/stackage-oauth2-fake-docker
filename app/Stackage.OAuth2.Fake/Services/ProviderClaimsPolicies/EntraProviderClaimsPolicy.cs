@@ -11,6 +11,8 @@ public class EntraProviderClaimsPolicy : DefaultProviderClaimsPolicy
    private const string TidClaimName = "tid";
    private const string OidClaimName = "oid";
    private const string XmsEdovClaimName = "xms_edov";
+   private const string ScpClaimName = "scp";
+   private const string DefaultPermission = ".default";
 
    public override string ProviderMode => ProviderModes.Entra;
 
@@ -34,13 +36,30 @@ public class EntraProviderClaimsPolicy : DefaultProviderClaimsPolicy
    public override ImmutableArray<string> GetAccessTokenAudiences(Scope scope) =>
    [
       .. scope
-         .Select(TryGetResource)
-         .OfType<string>()
+         .Select(TryParseResourceScope)
+         .OfType<ResourceScope>()
+         .Select(resourceScope => resourceScope.Resource)
          .Distinct(StringComparer.Ordinal),
    ];
 
+   // Entra lists the permissions granted for the resource in the scp claim, without the resource prefix, e.g.
+   // api://{app-id}/access_as_user gives an scp of access_as_user. The .default scope is excluded, as it stands for
+   // every permission consented to, which the fake cannot know.
+   public override ImmutableArray<Claim> GetAccessTokenScopeClaims(Scope scope)
+   {
+      var permissions = scope
+         .Select(TryParseResourceScope)
+         .OfType<ResourceScope>()
+         .Select(resourceScope => resourceScope.Permission)
+         .Where(permission => permission != DefaultPermission)
+         .Distinct(StringComparer.Ordinal)
+         .ToArray();
+
+      return permissions.Length == 0 ? [] : [new Claim(ScpClaimName, string.Join(' ', permissions))];
+   }
+
    // A resource scope takes the form {resource}/{permission}, where the resource is an api:// or https:// URI or a GUID.
-   private static string? TryGetResource(string scope)
+   private static ResourceScope? TryParseResourceScope(string scope)
    {
       var separatorIndex = scope.LastIndexOf('/');
 
@@ -50,16 +69,19 @@ public class EntraProviderClaimsPolicy : DefaultProviderClaimsPolicy
       }
 
       var resource = scope[..separatorIndex];
+      var permission = scope[(separatorIndex + 1)..];
 
       if (Guid.TryParse(resource, out _))
       {
-         return resource;
+         return new ResourceScope(resource, permission);
       }
 
       var isResourceUri = Uri.TryCreate(resource, UriKind.Absolute, out var uri) &&
          uri.Scheme is "api" or "https" &&
          !string.IsNullOrEmpty(uri.Host);
 
-      return isResourceUri ? resource : null;
+      return isResourceUri ? new ResourceScope(resource, permission) : null;
    }
+
+   private record ResourceScope(string Resource, string Permission);
 }

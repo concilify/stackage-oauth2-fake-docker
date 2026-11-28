@@ -79,6 +79,8 @@ public class TokenGenerator : ITokenGenerator
          accessTokenClaims.Add(new Claim("scope", authorization.Scope));
       }
 
+      accessTokenClaims.AddRange(providerClaimsPolicy.GetAccessTokenScopeClaims(authorization.Scope));
+
       var expirySeconds = authorization.TokenExpirySeconds ?? _settings.DefaultTokenExpirySeconds;
 
       var response = new TokenResponse
