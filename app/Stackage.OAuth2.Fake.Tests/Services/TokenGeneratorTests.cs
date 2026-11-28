@@ -391,6 +391,75 @@ public class TokenGeneratorTests
       Assert.That(cachedAuthorization.Subject, Is.SameAs(authorization.Subject));
    }
 
+   [Test]
+   public void response_access_token_contains_audiences_from_matching_provider_claims_policy_when_authorization_has_no_audiences()
+   {
+      var providerClaimsPolicy = ProviderClaimsPolicyStub.ReturningAudiences(
+         providerMode: "Default",
+         "ArbitraryAudienceA",
+         "ArbitraryAudienceB");
+
+      var testSubject = CreateGenerator(providerClaimsPolicies: [providerClaimsPolicy]);
+
+      var authorization = AuthorizationStub.With();
+
+      var response = testSubject.Generate(authorization);
+
+      var jwtSecurityToken = (JwtSecurityToken)new JwtSecurityTokenHandler().ReadToken(response.AccessToken);
+
+      Assert.That(jwtSecurityToken.Audiences, Is.EqualTo(new[] { "ArbitraryAudienceA", "ArbitraryAudienceB" }));
+   }
+
+   [Test]
+   public void response_access_token_contains_audiences_from_matching_provider_claims_policy_when_authorization_audiences_are_null()
+   {
+      var providerClaimsPolicy = ProviderClaimsPolicyStub.ReturningAudiences(
+         providerMode: "Default",
+         "ArbitraryAudience");
+
+      var testSubject = CreateGenerator(providerClaimsPolicies: [providerClaimsPolicy]);
+
+      var authorization = AuthorizationStub.WithAudiences(audiences: null);
+
+      var response = testSubject.Generate(authorization);
+
+      var jwtSecurityToken = (JwtSecurityToken)new JwtSecurityTokenHandler().ReadToken(response.AccessToken);
+
+      Assert.That(jwtSecurityToken.Audiences, Is.EqualTo(new[] { "ArbitraryAudience" }));
+   }
+
+   [Test]
+   public void response_access_token_contains_authorization_audiences_instead_of_provider_claims_policy_audiences()
+   {
+      var providerClaimsPolicy = ProviderClaimsPolicyStub.ReturningAudiences(
+         providerMode: "Default",
+         "valid-policy-audience");
+
+      var testSubject = CreateGenerator(providerClaimsPolicies: [providerClaimsPolicy]);
+
+      var authorization = AuthorizationStub.WithAudiences(audiences: ["ArbitraryAudience"]);
+
+      var response = testSubject.Generate(authorization);
+
+      var jwtSecurityToken = (JwtSecurityToken)new JwtSecurityTokenHandler().ReadToken(response.AccessToken);
+
+      Assert.That(jwtSecurityToken.Audiences, Is.EqualTo(new[] { "ArbitraryAudience" }));
+   }
+
+   [Test]
+   public void response_access_token_does_not_contain_audience_when_neither_authorization_nor_provider_claims_policy_has_audiences()
+   {
+      var testSubject = CreateGenerator();
+
+      var authorization = AuthorizationStub.With();
+
+      var response = testSubject.Generate(authorization);
+
+      var jwtSecurityToken = (JwtSecurityToken)new JwtSecurityTokenHandler().ReadToken(response.AccessToken);
+
+      Assert.That(jwtSecurityToken.Audiences, Is.Empty);
+   }
+
    private static TokenGenerator CreateGenerator(
       JsonWebKeyCache? jsonWebKeyCache = null,
       IUserStore? userStore = null,

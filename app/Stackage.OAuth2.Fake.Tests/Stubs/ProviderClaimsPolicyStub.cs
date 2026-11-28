@@ -15,6 +15,19 @@ public static class ProviderClaimsPolicyStub
       mock.Setup(m => m.ProviderMode).Returns(providerMode);
       mock.Setup(m => m.GetAccessTokenClaims(It.IsAny<User>(), It.IsAny<Scope>())).Returns(ImmutableArray<Claim>.Empty);
       mock.Setup(m => m.GetIdTokenClaims(It.IsAny<User>(), It.IsAny<Scope>())).Returns(ImmutableArray<Claim>.Empty);
+      mock.Setup(m => m.GetAccessTokenAudiences(It.IsAny<Scope>())).Returns(ImmutableArray<string>.Empty);
+
+      return mock.Object;
+   }
+
+   public static IProviderClaimsPolicy ReturningAudiences(string providerMode, params string[] audiences)
+   {
+      var mock = new Mock<IProviderClaimsPolicy>();
+
+      mock.Setup(m => m.ProviderMode).Returns(providerMode);
+      mock.Setup(m => m.GetAccessTokenClaims(It.IsAny<User>(), It.IsAny<Scope>())).Returns(ImmutableArray<Claim>.Empty);
+      mock.Setup(m => m.GetIdTokenClaims(It.IsAny<User>(), It.IsAny<Scope>())).Returns(ImmutableArray<Claim>.Empty);
+      mock.Setup(m => m.GetAccessTokenAudiences(It.IsAny<Scope>())).Returns(ImmutableArray.Create(audiences));
 
       return mock.Object;
    }
@@ -26,6 +39,7 @@ public static class ProviderClaimsPolicyStub
       mock.Setup(m => m.ProviderMode).Returns(providerMode);
       mock.Setup(m => m.GetAccessTokenClaims(It.IsAny<User>(), It.IsAny<Scope>())).Returns(ImmutableArray.Create(accessTokenClaim));
       mock.Setup(m => m.GetIdTokenClaims(It.IsAny<User>(), It.IsAny<Scope>())).Returns(ImmutableArray.Create(idTokenClaim));
+      mock.Setup(m => m.GetAccessTokenAudiences(It.IsAny<Scope>())).Returns(ImmutableArray<string>.Empty);
 
       return mock.Object;
    }

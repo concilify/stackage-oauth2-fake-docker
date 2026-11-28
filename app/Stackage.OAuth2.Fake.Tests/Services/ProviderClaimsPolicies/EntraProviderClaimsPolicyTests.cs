@@ -160,4 +160,50 @@ public class EntraProviderClaimsPolicyTests
 
       claims.ShouldNotContain(c => c.Type == "xms_edov");
    }
+
+   [TestCase("api://9c3e4f7a-2b1d-4e6f-8a5c-1d2e3f4a5b6c/access_as_user", "api://9c3e4f7a-2b1d-4e6f-8a5c-1d2e3f4a5b6c")]
+   [TestCase("api://arbitrary.example.com/arbitrary-api/access_as_user", "api://arbitrary.example.com/arbitrary-api")]
+   [TestCase("https://arbitrary.example.com/Arbitrary.Read", "https://arbitrary.example.com")]
+   [TestCase("https://arbitrary.example.com/.default", "https://arbitrary.example.com")]
+   [TestCase("9c3e4f7a-2b1d-4e6f-8a5c-1d2e3f4a5b6c/access_as_user", "9c3e4f7a-2b1d-4e6f-8a5c-1d2e3f4a5b6c")]
+   public void get_access_token_audiences_includes_resource_of_resource_scope(string scope, string expectedAudience)
+   {
+      var testSubject = new EntraProviderClaimsPolicy();
+
+      var audiences = testSubject.GetAccessTokenAudiences((Scope)scope);
+
+      audiences.ShouldBe([expectedAudience]);
+   }
+
+   [TestCase("openid")]
+   [TestCase("profile")]
+   [TestCase("email")]
+   [TestCase("offline_access")]
+   [TestCase("valid_scope")]
+   [TestCase("api://")]
+   [TestCase("api://arbitrary-app-id/")]
+   [TestCase("/access_as_user")]
+   [TestCase("http://unsupported-scheme.example.com/access_as_user")]
+   [TestCase("unsupported://arbitrary.example.com/access_as_user")]
+   [TestCase("invalid-resource/access_as_user")]
+   public void get_access_token_audiences_excludes_scope_that_is_not_a_resource_scope(string scope)
+   {
+      var testSubject = new EntraProviderClaimsPolicy();
+
+      var audiences = testSubject.GetAccessTokenAudiences((Scope)scope);
+
+      audiences.ShouldBeEmpty();
+   }
+
+   [Test]
+   public void get_access_token_audiences_includes_each_distinct_resource_once()
+   {
+      var testSubject = new EntraProviderClaimsPolicy();
+
+      var scope = (Scope)"openid profile api://arbitrary-app-a/access_as_user api://arbitrary-app-a/Arbitrary.Write api://arbitrary-app-b/access_as_user";
+
+      var audiences = testSubject.GetAccessTokenAudiences(scope);
+
+      audiences.ShouldBe(["api://arbitrary-app-a", "api://arbitrary-app-b"], ignoreOrder: true);
+   }
 }

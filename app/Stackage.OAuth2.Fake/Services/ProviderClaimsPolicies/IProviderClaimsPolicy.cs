@@ -11,4 +11,7 @@ public interface IProviderClaimsPolicy
    ImmutableArray<Claim> GetAccessTokenClaims(User user, Scope scope);
 
    ImmutableArray<Claim> GetIdTokenClaims(User user, Scope scope);
+
+   // Used only when the authorization does not specify audiences explicitly (e.g. via the audience parameter).
+   ImmutableArray<string> GetAccessTokenAudiences(Scope scope);
 }
