@@ -34,9 +34,12 @@ builder.Services.AddTransient<IProviderClaimsPolicy, GoogleProviderClaimsPolicy>
 
 builder.Services.AddTransient<RequestCaptureMiddleware>();
 
+builder.Services.AddAllowedOriginsCorsPolicy();
+
 var app = builder.Build();
 
 app.UseHttpsRedirection();
+app.UseCors();
 app.UseMiddleware<RequestCaptureMiddleware>();
 
 app.MapWellKnownEndpoints();

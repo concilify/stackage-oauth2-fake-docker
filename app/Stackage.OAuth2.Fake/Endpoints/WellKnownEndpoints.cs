@@ -26,7 +26,8 @@ public static class WellKnownEndpoints
                device_authorization_endpoint = $"{settings.IssuerUrl}{settings.DeviceAuthorizationPath}",
                grant_types_supported = grantTypeHandlers.Select(h => h.GrantType).ToArray(),
             });
-         });
+         })
+         .RequireCors(CorsPolicies.AllowedOrigins);
 
       app.MapGet(
          "/.well-known/jwks.json",
@@ -44,6 +45,7 @@ public static class WellKnownEndpoints
                   e = jwk.E,
                }),
             });
-         });
+         })
+         .RequireCors(CorsPolicies.AllowedOrigins);
    }
 }
