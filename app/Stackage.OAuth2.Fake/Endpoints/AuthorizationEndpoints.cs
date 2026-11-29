@@ -20,7 +20,8 @@ public static class AuthorizationEndpoints
 
       app.MapGet(
          settings.AuthorizationPath,
-         Results<RedirectHttpResult, BadRequest<ErrorResponse>> (
+         Results<RedirectHttpResult, BadRequest<ErrorResponse>, ContentHttpResult> (
+            HttpContext httpContext,
             [FromQuery(Name = "response_type")] string? responseType,
             [FromQuery(Name = "client_id")] string? clientId,
             [FromQuery(Name = "redirect_uri")] string? redirectUri,
@@ -30,6 +31,7 @@ public static class AuthorizationEndpoints
             [FromQuery(Name = "response_mode")] string? responseMode,
             [FromQuery(Name = "audience")] string? audience,
             [FromQuery(Name = "login_hint")] string? loginHint,
+            [FromQuery(Name = "prompt")] string? prompt,
             IUserStore userStore,
             AuthorizationCache<UserAuthorization> authorizationCache) =>
          {
@@ -82,6 +84,19 @@ public static class AuthorizationEndpoints
                   "The nonce parameter is required when the scope includes openid",
                   state,
                   responseMode);
+            }
+
+            // OpenID Connect Core 1.0 Section 3.1.2.1: select_account prompts the End-User to select a user account. The page
+            // submits back to this endpoint with the chosen login_hint, at which point the authorization is created.
+            if (Prompts.Contains(prompt, Prompts.SelectAccount))
+            {
+               var html = SelectAccountPage.Render(
+                  $"{httpContext.Request.PathBase}{httpContext.Request.Path}",
+                  httpContext.Request.Query,
+                  loginHint,
+                  userStore.GetAll());
+
+               return TypedResults.Content(html, "text/html; charset=utf-8");
             }
 
             var authorization = authorizationCache.Add(
