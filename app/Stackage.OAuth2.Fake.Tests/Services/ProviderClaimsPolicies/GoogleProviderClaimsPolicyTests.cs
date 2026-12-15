@@ -88,4 +88,14 @@ public class GoogleProviderClaimsPolicyTests
 
       claims.ShouldNotContain(c => c.Type == "hd");
    }
+
+   [Test]
+   public void get_access_token_audiences_does_not_include_resource_of_resource_scope()
+   {
+      var testSubject = new GoogleProviderClaimsPolicy();
+
+      var audiences = testSubject.GetAccessTokenAudiences((Scope)"openid api://valid-app-id/access_as_user");
+
+      audiences.ShouldBeEmpty();
+   }
 }

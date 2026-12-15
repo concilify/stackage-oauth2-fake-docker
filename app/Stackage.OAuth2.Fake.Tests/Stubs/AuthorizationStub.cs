@@ -35,4 +35,21 @@ public static class AuthorizationStub
 
       return mock.Object;
    }
+
+   public static IAuthorizationWithAudiences WithAudiences(
+      string[]? audiences,
+      Scope? scope = null)
+   {
+      scope ??= Scope.Empty;
+
+      var mock = new Mock<IAuthorizationWithAudiences>();
+
+      mock.Setup(m => m.ClientId).Returns("ValidClientId");
+      mock.Setup(m => m.Scope).Returns(scope);
+      mock.Setup(m => m.IsAuthenticated).Returns(true);
+      mock.Setup(m => m.Subject).Returns(string.Empty);
+      mock.Setup(m => m.Audiences).Returns(audiences);
+
+      return mock.Object;
+   }
 }

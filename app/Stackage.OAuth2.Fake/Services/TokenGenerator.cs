@@ -60,12 +60,13 @@ public class TokenGenerator : ITokenGenerator
          accessTokenClaims.AddRange(providerClaimsPolicy.GetAccessTokenClaims(user, authorization.Scope));
       }
 
-      if (authorization is IAuthorizationWithAudiences { Audiences: not null } authorizationWithAudiences)
+      IEnumerable<string> audiences = authorization is IAuthorizationWithAudiences { Audiences: not null } authorizationWithAudiences
+         ? authorizationWithAudiences.Audiences
+         : providerClaimsPolicy.GetAccessTokenAudiences(authorization.Scope);
+
+      foreach (var audience in audiences)
       {
-         foreach (var audience in authorizationWithAudiences.Audiences)
-         {
-            accessTokenClaims.Add(new Claim(JwtRegisteredClaimNames.Aud, audience));
-         }
+         accessTokenClaims.Add(new Claim(JwtRegisteredClaimNames.Aud, audience));
       }
 
       if (authorization is IAuthorizationWithClaims authorizationWithClaims)

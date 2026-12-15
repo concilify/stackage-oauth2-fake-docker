@@ -27,6 +27,8 @@ public class DefaultProviderClaimsPolicy : IProviderClaimsPolicy
       .. scope.Contains("profile") ? user.GetClaims(ProfileClaims) : [],
    ];
 
+   public virtual ImmutableArray<string> GetAccessTokenAudiences(Scope scope) => [];
+
    protected static ImmutableArray<Claim> Optional(string type, string? value) =>
       value is null ? [] : [new Claim(type, value)];
 
