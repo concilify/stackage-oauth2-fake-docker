@@ -65,6 +65,7 @@ public static class SelectAccountPage
                ul { position: absolute; z-index: 1; left: 0; right: 0; margin: 4px 0 0; padding: 4px; list-style: none; max-height: 260px; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.15); }
                ul[hidden] { display: none; }
                li { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+               li[hidden] { display: none; }
                li[aria-selected=true], li:hover { background: var(--hover); }
                li .email { color: var(--muted); font-size: 13px; }
                .hint { margin: 8px 0 20px; font-size: 13px; color: var(--muted); }
@@ -191,7 +192,9 @@ public static class SelectAccountPage
          }
 
          var displayName = user.GetClaims(["name"]).FirstOrDefault()?.Value ?? user.GetClaims(["nickname"]).FirstOrDefault()?.Value ?? user.Subject;
-         var searchText = string.Join(' ', email, displayName, user.Subject).ToLowerInvariant();
+
+         // Filtering matches only the fields shown for each account, so a match is always visible in the list
+         var searchText = string.Join(' ', displayName, email).ToLowerInvariant();
 
          yield return new Account(email, displayName, searchText);
       }

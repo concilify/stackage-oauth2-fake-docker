@@ -17,6 +17,7 @@ public class AuthorizationSelectAccountTests
    private static readonly Regex HiddenInputRegex = new("""<input type="hidden" name="(?<name>[^"]*)" value="(?<value>[^"]*)">""");
    private static readonly Regex LoginHintInputRegex = new("""<input type="text" id="login_hint" name="login_hint" value="(?<value>[^"]*)""");
    private static readonly Regex AccountOptionRegex = new("""<li role="option" data-value="(?<value>[^"]*)""");
+   private static readonly Regex AccountSearchRegex = new("""<li role="option" data-value="(?<value>[^"]*)" data-search="(?<search>[^"]*)">""");
 
    [Test]
    public async Task authorize_returns_select_account_page_when_prompt_is_select_account()
@@ -39,6 +40,30 @@ public class AuthorizationSelectAccountTests
       // Users are read from users.json
       Assert.That(ParseAccountEmails(html), Is.SupersetOf(new[] { "user-a@example.com", "user-b@example.com" }));
       Assert.That(html, Does.Contain("User A Nickname"));
+   }
+
+   [Test]
+   public async Task select_account_page_filters_accounts_on_displayed_name_and_email()
+   {
+      var httpClient = CreateHttpClient();
+
+      var html = await GetPageAsync(httpClient, CreateAuthorizeUri(prompt: "select_account"));
+
+      var searchText = AccountSearchRegex.Matches(html)
+         .ToDictionary(m => WebUtility.HtmlDecode(m.Groups["value"].Value), m => WebUtility.HtmlDecode(m.Groups["search"].Value));
+
+      Assert.That(searchText["user-a@example.com"], Is.EqualTo("user a nickname user-a@example.com"));
+   }
+
+   [Test]
+   public async Task select_account_page_hides_filtered_out_accounts()
+   {
+      var httpClient = CreateHttpClient();
+
+      var html = await GetPageAsync(httpClient, CreateAuthorizeUri(prompt: "select_account"));
+
+      // Options are styled display: flex, which overrides the browser's default hiding of [hidden] elements
+      Assert.That(html, Does.Contain("li[hidden] { display: none; }"));
    }
 
    [Test]
