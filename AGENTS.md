@@ -29,6 +29,16 @@ The following guidelines are for agents (automated or human) contributing to the
         2. Tag the repository with a version following [Semantic Versioning](https://semver.org/). To build a pre-release image, add a suffix `-preview{NUMBER}` where `{NUMBER}` is 3 numeric digits.
         3. The publication workflow will use the tagged commit to generate and publish the Docker image to GitHub Container Registry.
 
+## Commits
+
+- Only commit when the user explicitly asks you to. Agreeing to a plan, or
+  "let's start with X", isn't a request to commit: make the change, say it's
+  ready, and wait. This also applies to amending, squashing or resetting commits.
+- Don't add `Co-Authored-By` or other attribution trailers to commit messages.
+  When a PR is squash-merged, GitHub copies every trailer from the PR's commits
+  into the squash commit and lists it as an extra contributor, and removing it
+  in the merge dialog doesn't stop it.
+
 ## Technology Stack
 
 - **Language**: C# with .NET 10.0
