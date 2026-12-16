@@ -108,4 +108,16 @@ public class GoogleProviderClaimsPolicyTests
 
       claims.ShouldBeEmpty();
    }
+
+   [Test]
+   public void get_id_token_claims_does_not_include_preferred_username_claim_when_scope_includes_profile()
+   {
+      var testSubject = new GoogleProviderClaimsPolicy();
+
+      var user = new User(Subject: "valid-subject", Claims: [new Claim("preferred_username", "valid-user@example.com")]);
+
+      var claims = testSubject.GetIdTokenClaims(user, (Scope)"openid profile");
+
+      claims.ShouldNotContain(c => c.Type == "preferred_username");
+   }
 }
