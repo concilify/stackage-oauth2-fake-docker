@@ -24,6 +24,7 @@ public static class WellKnownEndpoints
                token_endpoint = $"{settings.IssuerUrl}{settings.TokenPath}",
                authorization_endpoint = $"{settings.IssuerUrl}{settings.AuthorizationPath}",
                device_authorization_endpoint = $"{settings.IssuerUrl}{settings.DeviceAuthorizationPath}",
+               end_session_endpoint = $"{settings.IssuerUrl}{settings.LogoutPath}",
                grant_types_supported = grantTypeHandlers.Select(h => h.GrantType).ToArray(),
             });
          })

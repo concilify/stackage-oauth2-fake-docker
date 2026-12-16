@@ -84,7 +84,7 @@ The `users.json` file defines the set of users and their claims. Each user may a
 | `GET` | `/oauth2/authorize` | [RFC 6749 §4.1](https://tools.ietf.org/html/rfc6749#section-4.1) | Authorization endpoint; returns an authorization code immediately without requiring user login |
 | `POST` | `/oauth2/device/authorize` | [RFC 8628 §3.1](https://tools.ietf.org/html/rfc8628#section-3.1) | Device authorization endpoint; returns a device code and user code |
 | `POST` | `/oauth2/token` | [RFC 6749 §3.2](https://tools.ietf.org/html/rfc6749#section-3.2) | Token endpoint; exchanges authorization codes, device codes, or refresh tokens for access tokens |
-| `GET` | `/logout` | – | Logout endpoint; redirects to the `returnTo` query parameter URL |
+| `GET` | `/logout` | [OpenID Connect RP-Initiated Logout 1.0 §2](https://openid.net/specs/openid-connect-rpinitiated-1_0.html#RPLogout) | Logout endpoint (published as `end_session_endpoint`); redirects to the `post_logout_redirect_uri` query parameter URL, including `state` when given (`id_token_hint` is accepted but ignored). The Auth0-style `returnTo` query parameter is also supported |
 
 #### Internal API Endpoints
 
