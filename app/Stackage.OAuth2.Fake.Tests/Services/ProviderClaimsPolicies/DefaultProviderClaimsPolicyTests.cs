@@ -23,4 +23,14 @@ public class DefaultProviderClaimsPolicyTests
 
       Assert.That(audiences, Is.Empty);
    }
+
+   [Test]
+   public void get_access_token_scope_claims_does_not_include_scp_claim_for_resource_scope()
+   {
+      var testSubject = new DefaultProviderClaimsPolicy();
+
+      var claims = testSubject.GetAccessTokenScopeClaims((Scope)"openid api://valid-app-id/access_as_user");
+
+      Assert.That(claims, Is.Empty);
+   }
 }

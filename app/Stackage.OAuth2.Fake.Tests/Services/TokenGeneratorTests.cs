@@ -481,6 +481,31 @@ public class TokenGeneratorTests
       Assert.That(jwtSecurityToken.Audiences, Is.EqualTo(new[] { "ArbitraryAudience" }));
    }
 
+   [Test]
+   public void response_access_token_contains_scope_claims_from_matching_provider_claims_policy_when_user_not_found()
+   {
+      var userStore = UserStoreStub.NotFound("valid-subject");
+
+      var providerClaimsPolicy = ProviderClaimsPolicyStub.ReturningScopeClaims(
+         providerMode: "Default",
+         scopeClaim: new Claim("arbitrary-scope-claim", "ArbitraryScopeValue"));
+
+      var testSubject = CreateGenerator(
+         userStore: userStore,
+         providerClaimsPolicies: [providerClaimsPolicy]);
+
+      var authorization = AuthorizationStub.With(scope: (Scope)"arbitrary_scope", subject: "valid-subject");
+
+      var response = testSubject.Generate(authorization);
+
+      var jwtSecurityToken = (JwtSecurityToken)new JwtSecurityTokenHandler().ReadToken(response.AccessToken);
+
+      var claims = jwtSecurityToken.ParseClaims("arbitrary-scope-claim", "scope");
+
+      Assert.That(claims["arbitrary-scope-claim"].ToString(), Is.EqualTo("ArbitraryScopeValue"));
+      Assert.That(claims["scope"].ToString(), Is.EqualTo("arbitrary_scope"));
+   }
+
    private static TokenGenerator CreateGenerator(
       JsonWebKeyCache? jsonWebKeyCache = null,
       IUserStore? userStore = null,

@@ -29,6 +29,8 @@ public class DefaultProviderClaimsPolicy : IProviderClaimsPolicy
 
    public virtual ImmutableArray<string> GetAccessTokenAudiences(Scope scope) => [];
 
+   public virtual ImmutableArray<Claim> GetAccessTokenScopeClaims(Scope scope) => [];
+
    protected static ImmutableArray<Claim> Optional(string type, string? value) =>
       value is null ? [] : [new Claim(type, value)];
 
