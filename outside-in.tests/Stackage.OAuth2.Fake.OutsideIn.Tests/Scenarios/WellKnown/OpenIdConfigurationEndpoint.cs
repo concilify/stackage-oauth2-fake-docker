@@ -85,6 +85,14 @@ public class OpenIdConfigurationEndpoint
    }
 
    [Test]
+   public async Task response_content_should_contain_response_modes_supported()
+   {
+      var openIdConfigurationResponse = await _httpResponse!.ParseAsync<OpenIdConfigurationResponse>();
+
+      Assert.That(openIdConfigurationResponse.ResponseModesSupported, Is.EqualTo(new[] { "query", "fragment" }));
+   }
+
+   [Test]
    public async Task response_content_should_contain_grant_types_supported()
    {
       var openIdConfigurationResponse = await _httpResponse!.ParseAsync<OpenIdConfigurationResponse>();

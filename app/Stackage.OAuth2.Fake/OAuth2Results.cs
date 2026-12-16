@@ -10,18 +10,18 @@ using Stackage.OAuth2.Fake.Model;
 
 public static class OAuth2Results
 {
-   public static RedirectHttpResult SuccessRedirect(string redirectUri, string code, string? state)
+   public static RedirectHttpResult SuccessRedirect(string redirectUri, string code, string? state, string? responseMode)
    {
-      return Redirect(redirectUri, new Dictionary<string, string?>
+      return Redirect(redirectUri, responseMode, new Dictionary<string, string?>
       {
          ["code"] = code,
          ["state"] = state,
       });
    }
 
-   public static RedirectHttpResult InvalidRequestRedirect(string redirectUri, string description, string? state)
+   public static RedirectHttpResult InvalidRequestRedirect(string redirectUri, string description, string? state, string? responseMode)
    {
-      return Redirect(redirectUri, new Dictionary<string, string?>
+      return Redirect(redirectUri, responseMode, new Dictionary<string, string?>
       {
          ["error"] = "invalid_request",
          ["error_description"] = description,
@@ -29,9 +29,9 @@ public static class OAuth2Results
       });
    }
 
-   public static RedirectHttpResult UnsupportedResponseTypeRedirect(string redirectUri, string description, string? state)
+   public static RedirectHttpResult UnsupportedResponseTypeRedirect(string redirectUri, string description, string? state, string? responseMode)
    {
-      return Redirect(redirectUri, new Dictionary<string, string?>
+      return Redirect(redirectUri, responseMode, new Dictionary<string, string?>
       {
          ["error"] = "unsupported_response_type",
          ["error_description"] = description,
@@ -49,12 +49,24 @@ public static class OAuth2Results
    public static JsonHttpResult<ErrorResponse> InvalidRequestUnsupportedMediaType(string description) =>
       Json("invalid_request", description, statusCode: StatusCodes.Status415UnsupportedMediaType);
 
-   private static RedirectHttpResult Redirect(string redirectUri, IDictionary<string, string?> parameters)
+   // Unless response_mode=fragment is requested, parameters are returned in the query string, including for unsupported
+   // response modes such as form_post, which clients have historically relied on.
+   private static RedirectHttpResult Redirect(string redirectUri, string? responseMode, IDictionary<string, string?> parameters)
    {
       var sanitisedParameters = parameters
          .Where(kvp => !string.IsNullOrEmpty(kvp.Value))
-         .ToDictionary(kvp => kvp.Key, string? (kvp) => Uri.EscapeDataString(kvp.Value!));
+         .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
 
+      if (responseMode == ResponseModes.Fragment)
+      {
+         // RFC 6749 Section 3.1.2: the redirection endpoint URI MUST NOT include a fragment component, so any is replaced
+         var redirectUriWithoutFragment = redirectUri.Split('#', 2)[0];
+         var fragment = string.Join("&", sanitisedParameters.Select(kvp => $"{Uri.EscapeDataString(kvp.Key)}={Uri.EscapeDataString(kvp.Value!)}"));
+
+         return TypedResults.Redirect($"{redirectUriWithoutFragment}#{fragment}");
+      }
+
+      // AddQueryString encodes the values itself, so they must not be escaped beforehand
       return TypedResults.Redirect(QueryHelpers.AddQueryString(redirectUri, sanitisedParameters));
    }
 

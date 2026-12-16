@@ -26,6 +26,7 @@ public static class WellKnownEndpoints
                device_authorization_endpoint = $"{settings.IssuerUrl}{settings.DeviceAuthorizationPath}",
                end_session_endpoint = $"{settings.IssuerUrl}{settings.LogoutPath}",
                grant_types_supported = grantTypeHandlers.Select(h => h.GrantType).ToArray(),
+               response_modes_supported = ResponseModes.Supported,
             });
          })
          .RequireCors(CorsPolicies.AllowedOrigins);
