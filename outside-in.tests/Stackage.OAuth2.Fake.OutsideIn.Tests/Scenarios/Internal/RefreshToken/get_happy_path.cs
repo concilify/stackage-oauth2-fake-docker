@@ -28,6 +28,7 @@ public class get_happy_path
          scopes = new[] { "arbitrary-scope-a", "arbitrary-scope-b" },
          clientId = "ArbitraryClientId",
          subject = "ArbitrarySubject",
+         audiences = new[] { "ArbitraryAudienceA", "ArbitraryAudienceB" },
       };
 
       var content = JsonContent.Create(body);
@@ -73,5 +74,13 @@ public class get_happy_path
       var refreshTokenResponse = await _httpResponse!.ParseAsync<RefreshTokenResponse>();
 
       Assert.That(refreshTokenResponse.Subject, Is.EqualTo("ArbitrarySubject"));
+   }
+
+   [Test]
+   public async Task response_content_should_contain_audiences()
+   {
+      var refreshTokenResponse = await _httpResponse!.ParseAsync<RefreshTokenResponse>();
+
+      Assert.That(refreshTokenResponse.Audiences, Is.EqualTo(["ArbitraryAudienceA", "ArbitraryAudienceB"]));
    }
 }

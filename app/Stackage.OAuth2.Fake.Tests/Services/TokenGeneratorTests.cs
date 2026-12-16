@@ -460,6 +460,27 @@ public class TokenGeneratorTests
       Assert.That(jwtSecurityToken.Audiences, Is.Empty);
    }
 
+   [Test]
+   public void response_access_token_generated_from_cached_refresh_authorization_contains_audiences_of_original_authorization()
+   {
+      var authorizationCache = new AuthorizationCache<RefreshAuthorization>();
+
+      var testSubject = CreateGenerator(authorizationCache: authorizationCache);
+
+      var authorization = UserAuthorization.Create(clientId: "ValidClientId", scope: (Scope)"offline_access", audience: "ArbitraryAudience");
+      authorization.Authenticate("valid-subject");
+
+      var response = testSubject.Generate(authorization);
+
+      authorizationCache.TryGet(response.RefreshToken!, out var refreshAuthorization);
+
+      var refreshedResponse = testSubject.Generate(refreshAuthorization!);
+
+      var jwtSecurityToken = (JwtSecurityToken)new JwtSecurityTokenHandler().ReadToken(refreshedResponse.AccessToken);
+
+      Assert.That(jwtSecurityToken.Audiences, Is.EqualTo(new[] { "ArbitraryAudience" }));
+   }
+
    private static TokenGenerator CreateGenerator(
       JsonWebKeyCache? jsonWebKeyCache = null,
       IUserStore? userStore = null,
